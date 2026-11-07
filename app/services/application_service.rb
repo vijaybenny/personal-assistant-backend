@@ -41,9 +41,9 @@ class ApplicationService
     return nil if resource.nil?
 
     if resource.is_a?(Array) || resource.is_a?(ActiveRecord::Relation)
-      serializer_class.new(resource, is_collection: true).serializable_hash
+      serializer_class.new(resource, is_collection: true).serializable_hash.fetch(:data)
     else
-      serializer_class.new(resource).serializable_hash
+      serializer_class.new(resource).serializable_hash.fetch(:data)
     end
   end
 
