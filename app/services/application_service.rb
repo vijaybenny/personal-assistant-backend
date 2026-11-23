@@ -1,3 +1,5 @@
+require "ostruct"
+
 class ApplicationService
   class_attribute :serializer_class, instance_accessor: false
 

@@ -51,6 +51,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_07_104514) do
   create_table "users", force: :cascade do |t|
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
+    t.string "name", default: "John Doe", null: false
     t.string "reset_password_token"
     t.datetime "reset_password_sent_at"
     t.datetime "remember_created_at"

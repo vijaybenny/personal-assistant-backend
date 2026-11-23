@@ -17,7 +17,7 @@ module Api
     end
 
     def parameter_config_name
-      "ParameterConfigs::Api::V1::#{controller_name.classify}"
+      "Api::V1::#{controller_name.classify}Parameter"
     end
 
     def parameter_config_class

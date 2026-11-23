@@ -4,8 +4,22 @@ module Api
       include Api::ParameterHandler
 
       before_action :authenticate_user!
+      skip_before_action :authenticate_user!, if: -> { Rails.env.development? }
+
+      def current_user
+        super || development_test_user
+      end
 
       private
+
+      def development_test_user
+        return unless Rails.env.development?
+
+        email = ENV["DEV_TEST_USER_EMAIL"]
+        return if email.blank?
+
+        User.find_by!(email: email)
+      end
 
       def resource_service
         @resource_service ||= begin

@@ -13,6 +13,7 @@ Rails.application.routes.draw do
         }
 
       resources :wardrobe_items
+      resources :outfit_recommendations, only: [:create]
     end
   end
 end
