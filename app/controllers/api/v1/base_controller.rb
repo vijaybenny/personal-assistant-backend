@@ -3,8 +3,10 @@ module Api
     class BaseController < ApplicationController
       include Api::ParameterHandler
 
+      rescue_from Ai::Clients::GeminiClient::APIError,
+              with: :render_ai_provider_error
+
       before_action :authenticate_user!
-      skip_before_action :authenticate_user!, if: -> { Rails.env.development? }
 
       def current_user
         super || development_test_user
@@ -44,6 +46,21 @@ module Api
         else
           render json: response.body, status: response.status
         end
+      end
+
+      def render_ai_provider_error(error)
+        status = Rack::Utils.status_code(error.http_status)
+
+        render json: {
+          success: false,
+          message: error.message,
+          errors: [
+            {
+              code: error.provider_code,
+              status: error.provider_status
+            }
+          ]
+        }, status: status
       end
     end
   end

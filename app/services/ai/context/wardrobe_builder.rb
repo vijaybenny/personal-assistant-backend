@@ -11,6 +11,7 @@ module Ai
 
       def call(user:, excluded_item_ids: [])
         items = user.wardrobe_items
+          .active_items
           .where.not(id: excluded_item_ids)
           .includes(image_attachment: :blob)
           .order(:category, :id)

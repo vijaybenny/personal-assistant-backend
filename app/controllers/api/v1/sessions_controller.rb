@@ -6,7 +6,7 @@ module Api
       def create
         self.resource = warden.authenticate!(auth_options)
 
-        sign_in(resource_name, resource)
+        sign_in(resource_name, resource, store: false)
 
         render json: {
           success: true,
@@ -21,7 +21,7 @@ module Api
       end
 
       def destroy
-        signed_out = sign_out(resource_name)
+        sign_out(resource_name)
 
         render json: {
           success: true,
@@ -31,7 +31,7 @@ module Api
 
       private
 
-      def respond_to_on_destroy
+      def respond_to_on_destroy(*_args)
         head :no_content
       end
     end

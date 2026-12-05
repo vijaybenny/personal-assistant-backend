@@ -1,7 +1,7 @@
 module WardrobeItems
   class Service < ApplicationService
     def index(params = {})
-      result = Api::PaginationService.new(collection, params).call
+      result = Api::PaginationService.new(collection(params), params).call
 
       success(result.records, meta: result.pagination)
     end
@@ -39,17 +39,35 @@ module WardrobeItems
     end
 
     def destroy(id)
-      destroy_record(find_item(id))
+      deactivate_item(find_item(id))
 
       no_content(message: "Wardrobe item deleted successfully")
     end
 
+    def meta
+      counts = current_user.wardrobe_items
+                          .active_items
+                          .group(:category)
+                          .count
+
+      result = WardrobeItem::CATEGORIES.index_with do |category|
+        counts.fetch(category, 0)
+      end
+
+      success([], meta: result)
+    end
+
     private
 
-    def collection
-      current_user.wardrobe_items
-                  .includes(image_attachment: :blob)
-                  .order(created_at: :desc)
+    def collection(params = {})
+      items = current_user.wardrobe_items
+                          .active_items
+                          .includes(image_attachment: :blob)
+                          .order(created_at: :desc)
+
+      items = items.where(category: params[:category]) if params[:category].present?
+
+      items
     end
 
     def find_item(id)
@@ -58,6 +76,10 @@ module WardrobeItems
 
     def attach_image(item, image)
       item.image.attach(image) if image.present?
+    end
+
+    def deactivate_item(item)
+      item.update!(active: false)
     end
   end
 end

@@ -1,3 +1,4 @@
+
 module Api
   module V1
     class OutfitRecommendationParameter
@@ -6,7 +7,16 @@ module Api
           :occasion,
           :style,
           :preferences,
-          excluded_item_ids: []
+          :planned_for,
+          :excluded_item_ids,
+          {
+            excluded_item_ids: [],
+            location: %i[
+              name
+              latitude
+              longitude
+            ]
+          }
         ]
       end
     end

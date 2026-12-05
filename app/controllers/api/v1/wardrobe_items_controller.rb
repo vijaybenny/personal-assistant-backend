@@ -20,6 +20,10 @@ module Api
       def destroy
         render_response(resource_service.destroy(params[:id]))
       end
+
+      def meta
+        render_response(resource_service.meta)
+      end
     end
   end
 end

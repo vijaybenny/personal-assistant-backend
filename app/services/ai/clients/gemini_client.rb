@@ -12,11 +12,14 @@ module Ai
       class ConfigurationError < Error; end
 
       class APIError < Error
-        attr_reader :status
+        attr_reader :http_status, :provider_code, :provider_status
 
-        def initialize(message, status: nil)
-          @status = status
+        def initialize(message, http_status:, provider_code: nil, provider_status: nil)
           super(message)
+
+          @http_status = http_status
+          @provider_code = provider_code
+          @provider_status = provider_status
         end
       end
 
@@ -144,14 +147,15 @@ module Ai
 
       def parse_response(response)
         body = JSON.parse(response.body)
-        Rails.logger.info body.inspect
-
+        
         unless response.is_a?(Net::HTTPSuccess)
-          message = body.dig("error", "message") || "Gemini API request failed"
+          error = body.dig("error") || {}
 
           raise APIError.new(
-            message,
-            status: response.code.to_i
+            error["message"] || "AI provider request failed",
+            http_status: response.status,
+            provider_code: error["code"],
+            provider_status: error["status"]
           )
         end
 
